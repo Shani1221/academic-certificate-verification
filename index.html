@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Academic Certificate Verification Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-serif-acad { font-family: 'Cinzel', Georgia, serif; }
+    .scan-line { animation: scanmove 2s ease-in-out infinite alternate; }
+    @keyframes scanmove { from { top: 6%; } to { top: 90%; } }
+    .cert-frame { border: 6px double #cbd5e1; background: radial-gradient(circle at center, #ffffff 0%, #f8fafc 100%); }
+    .gold-seal { background: conic-gradient(from 180deg at 50% 50%, #d97706 0deg, #fef08a 120deg, #b45309 240deg, #d97706 360deg); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+<!-- Header -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+<div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center font-bold text-lg shadow">
+          🎓
+        </div>
+<div>
+<span class="text-[10px] tracking-widest uppercase font-bold text-sky-700 block">Official Academic Credential Registry</span>
+<h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Academic Certificate Verification Portal</h1>
+</div>
+</div>
+<div class="flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full shadow-xs">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="hidden sm:inline">Consortium Ledger Active</span>
+<span class="sm:hidden">Active</span>
+</div>
+</div>
+</header>
+<!-- Main Portal -->
+<main class="max-w-6xl w-full mx-auto px-4 py-8 space-y-8 flex-1">
+<!-- Verification Hero Bar -->
+<section class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl text-center relative overflow-hidden">
+<div class="max-w-2xl mx-auto">
+<span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-amber-300 border border-white/20 mb-3">
+          Instant Academic Registry
+        </span>
+<h2 class="text-2xl sm:text-3xl font-extrabold text-white">Verify Certificate Authenticity</h2>
+<p class="mt-2 text-slate-300 text-xs sm:text-sm">Enter a Certificate ID or scan a physical document's QR code to verify integrity.</p>
+<div class="mt-6 flex flex-col sm:flex-row gap-2 max-w-xl mx-auto">
+<div class="relative flex-grow">
+<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">🔍</span>
+<input class="w-full pl-9 pr-3 py-2.5 rounded-xl border-0 text-slate-900 text-sm font-medium placeholder-slate-400 focus:ring-2 focus:ring-amber-400 shadow-inner" id="cert-search-input" placeholder="e.g. CERT-2024-9912" value="CERT-2024-9912"/>
+</div>
+<button class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow flex items-center justify-center gap-1.5" onclick="verifyCertificate()">
+<span>Verify</span>
+</button>
+<button class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition flex items-center justify-center gap-1.5" onclick="toggleQrModal(true)">
+<span>📷 Scan QR</span>
+</button>
+</div>
+<div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
+<span class="text-slate-400">Quick Test Demo:</span>
+<button class="underline hover:text-amber-300" onclick="runQuickTest('CERT-2024-9912')">CERT-2024-9912 (Valid)</button>
+<span class="text-slate-500">•</span>
+<button class="underline hover:text-amber-300" onclick="runQuickTest('CERT-2021-3140')">CERT-2021-3140 (Revoked)</button>
+<span class="text-slate-500">•</span>
+<button class="underline hover:text-amber-300" onclick="runQuickTest('CERT-INVALID-99')">CERT-INVALID-99 (Invalid)</button>
+</div>
+</div>
+</section>
+<!-- Certificate Authenticity Result View -->
+<section id="cert-result-container"></section>
+<!-- Secondary Split: Registration Form & 3-Step Verification Guide -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+<!-- Registration Card -->
+<section class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+<div class="border-b border-slate-100 pb-3 mb-5">
+<span class="text-xs font-bold text-sky-700 uppercase tracking-wider">Authorized Registrar Portal</span>
+<h3 class="text-lg font-bold text-slate-900 mt-0.5">Register / Issue Academic Certificate</h3>
+<p class="text-xs text-slate-500">Submit credential parameters to generate an accredited certificate preview immediately.</p>
+</div>
+<form class="space-y-4" onsubmit="handleRegister(event)">
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Student Full Name</label>
+<input class="w-full text-sm rounded-xl border-slate-300 focus:ring-sky-600 focus:border-sky-600" id="reg-name" placeholder="e.g. Jordan Miller" required=""/>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Course / Conferred Degree</label>
+<input class="w-full text-sm rounded-xl border-slate-300 focus:ring-sky-600 focus:border-sky-600" id="reg-degree" placeholder="e.g. B.S. in Computer Science &amp; AI" required=""/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Conferral Date</label>
+<input class="w-full text-sm rounded-xl border-slate-300 focus:ring-sky-600 focus:border-sky-600" id="reg-date" required="" type="date"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Issuing Authority</label>
+<input class="w-full text-sm rounded-xl border-slate-300 focus:ring-sky-600 focus:border-sky-600" id="reg-institution" value="Oxford Institute of Technology"/>
+</div>
+</div>
+<button class="w-full mt-2 py-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm transition shadow flex items-center justify-center gap-2" type="submit">
+<span>Register &amp; Generate Certificate</span>
+</button>
+</form>
+</section>
+<!-- 3-Step Guide Card -->
+<section class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+<div class="border-b border-slate-100 pb-3">
+<span class="text-xs font-bold text-sky-700 uppercase tracking-wider">Protocol Overview</span>
+<h3 class="text-lg font-bold text-slate-900 mt-0.5">How to Check If a Certificate Is Valid</h3>
+<p class="text-xs text-slate-500">A simple 3-step checklist for employers, admissions officers, and students.</p>
+</div>
+<div class="space-y-3.5">
+<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
+<span class="w-7 h-7 rounded-lg bg-slate-900 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">1</span>
+<div>
+<h4 class="text-xs font-bold text-slate-900">Scan QR Code or Enter ID</h4>
+<p class="text-xs text-slate-600 mt-0.5">Point camera at the printed document's QR stamp or type the unique alphanumeric ID in the portal.</p>
+</div>
+</div>
+<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
+<span class="w-7 h-7 rounded-lg bg-slate-900 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">2</span>
+<div>
+<h4 class="text-xs font-bold text-slate-900">Verify Official Registry</h4>
+<p class="text-xs text-slate-600 mt-0.5">Ensure status resolves Green (Valid). Revoked (Amber) or Unregistered (Red) indicates tamper risk.</p>
+</div>
+</div>
+<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-3">
+<span class="w-7 h-7 rounded-lg bg-slate-900 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">3</span>
+<div>
+<h4 class="text-xs font-bold text-slate-900">Check Digital Seal &amp; Hash</h4>
+<p class="text-xs text-slate-600 mt-0.5">Validate institutional gold seal, conferring date, and cryptographic SHA-256 ledger fingerprint.</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Live Interactive QR Scanner Modal -->
+<div class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4" id="qr-modal">
+<div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden text-center">
+<div class="bg-slate-900 text-white p-4 flex items-center justify-between">
+<span class="text-xs font-bold tracking-wider uppercase">Live QR Code Scanner</span>
+<button class="text-slate-400 hover:text-white text-lg font-bold" onclick="toggleQrModal(false)">✕</button>
+</div>
+<div class="p-6 space-y-4">
+<div class="w-52 h-52 mx-auto bg-slate-900 rounded-2xl border-2 border-slate-700 relative overflow-hidden flex items-center justify-center">
+<div class="absolute inset-x-3 h-0.5 bg-amber-400 shadow-md scan-line z-10"></div>
+<div class="w-36 h-36 border border-dashed border-amber-400/80 rounded-xl flex items-center justify-center text-4xl">
+            📱
+          </div>
+</div>
+<p class="text-xs text-slate-500">Align certificate QR within camera viewfinder.</p>
+<button class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition" onclick="simulateScan('CERT-2024-9912')">
+          Tap to Scan Demo QR (CERT-2024-9912)
+        </button>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="bg-white border-t border-slate-200 py-4 text-xs text-slate-500 text-center">
+    Academic Certificate Verification Portal · Consortium Edition · Designed for Registrars &amp; Employers
+  </footer>
+<script>
+    const certDatabase = [
+      { id: 'CERT-2024-9912', name: 'Alexandra Chen', degree: 'Bachelor of Science in Computer Engineering', date: 'June 18, 2024', institution: 'Oxford Institute of Technology', status: 'VALID', hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', honors: 'Summa Cum Laude' },
+      { id: 'CERT-2021-3140', name: 'David Sterling', degree: 'Bachelor of Arts in Global Economics', date: 'May 20, 2021', institution: 'Oxford Institute of Technology', status: 'REVOKED', hash: 'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', honors: 'Honors Withdrawn', reason: 'Institutional Honor Council Sanction #8819' }
+    ];
+
+    function renderResult(cert, query) {
+      const container = document.getElementById('cert-result-container');
+      if (!cert) {
+        container.innerHTML = `
+          <div class="p-6 bg-rose-50 border border-rose-200 rounded-3xl text-center space-y-2">
+            <span class="inline-block p-2 rounded-xl bg-rose-100 text-rose-600 text-lg">⚠️</span>
+            <h3 class="text-base font-bold text-rose-900">Fraudulent / Unregistered Record</h3>
+            <p class="text-xs text-rose-700">No registry entry matches "${query}". This certificate is unverified or potentially forged.</p>
+          </div>`;
+        return;
+      }
+      if (cert.status === 'REVOKED') {
+        container.innerHTML = `
+          <div class="p-6 bg-amber-50 border border-amber-300 rounded-3xl space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 flex items-center justify-center font-bold text-lg">⚠️</span>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-200 text-amber-900">Revoked Status</span>
+                <h3 class="text-base font-bold text-amber-900">Certificate Revoked by Authority</h3>
+              </div>
+            </div>
+            <p class="text-xs text-amber-800">Credential <strong>${cert.id}</strong> (${cert.name}) was rescinded: ${cert.reason || 'Official Sanction'}.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-3.5 bg-emerald-50 border border-emerald-300 rounded-2xl flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">✓</span>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Authentic Record Verified</span>
+                <h4 class="text-xs font-bold text-slate-900">Valid Academic Credential &middot; ID: ${cert.id}</h4>
+              </div>
+            </div>
+            <span class="text-[11px] font-mono font-semibold text-emerald-800 hidden sm:inline">SHA-256 Matched</span>
+          </div>
+
+          <!-- Official Certificate Card -->
+          <div class="cert-frame rounded-3xl p-6 sm:p-10 relative overflow-hidden shadow-lg text-center">
+            <div class="absolute top-4 right-4 bg-white/90 border border-slate-200 rounded-xl p-2 shadow-xs text-center">
+              <div class="text-[8px] font-bold text-sky-800 tracking-wider uppercase mb-0.5">Verified QR</div>
+              <div class="w-12 h-12 mx-auto bg-slate-900 text-amber-300 flex items-center justify-center text-xs font-mono font-bold rounded">QR✓</div>
+              <span class="text-[9px] font-mono text-slate-500 mt-0.5 block">${cert.id}</span>
+            </div>
+            <p class="text-[11px] uppercase tracking-widest font-extrabold text-sky-900 mb-1">${cert.institution}</p>
+            <h3 class="font-serif-acad text-xl sm:text-3xl text-slate-900 font-bold tracking-wide">Certificate of Academic Achievement</h3>
+            <p class="text-xs text-slate-400 italic my-2">This is officially presented to</p>
+            <div class="font-serif-acad text-2xl sm:text-4xl font-bold text-sky-950 border-b-2 border-slate-200 inline-block px-6 pb-1 my-2">
+              ${cert.name}
+            </div>
+            <p class="text-xs text-slate-600 mt-2">for successful completion of all requirements for the degree of</p>
+            <p class="text-base sm:text-lg font-bold text-slate-900 mt-1">${cert.degree}</p>
+            <p class="text-xs text-amber-700 font-semibold">${cert.honors || 'Conferred with Distinction'}</p>
+
+            <div class="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+              <div class="text-left text-slate-500">
+                <div>Conferred: <strong class="text-slate-800">${cert.date}</strong></div>
+                <div class="text-[10px] font-mono mt-0.5">UID: ${cert.id}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-12 h-12 rounded-full gold-seal p-0.5 flex items-center justify-center shadow">
+                  <div class="w-full h-full rounded-full bg-slate-900 text-amber-300 text-[8px] font-bold flex flex-col items-center justify-center">
+                    <span>SEAL</span>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right text-slate-500 max-w-xs">
+                <div class="text-[10px] text-slate-400">Cryptographic Fingerprint:</div>
+                <div class="font-mono text-[9px] truncate text-slate-700">${cert.hash}</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function verifyCertificate() {
+      const q = document.getElementById('cert-search-input').value.trim();
+      const match = certDatabase.find(c => c.id.toLowerCase() === q.toLowerCase());
+      renderResult(match, q);
+    }
+
+    function runQuickTest(id) {
+      document.getElementById('cert-search-input').value = id;
+      verifyCertificate();
+    }
+
+    function toggleQrModal(show) {
+      document.getElementById('qr-modal').classList.toggle('hidden', !show);
+    }
+
+    function simulateScan(id) {
+      toggleQrModal(false);
+      runQuickTest(id);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const degree = document.getElementById('reg-degree').value.trim();
+      const dateVal = document.getElementById('reg-date').value;
+      const inst = document.getElementById('reg-institution').value.trim();
+      const newId = `CERT-2024-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newCert = {
+        id: newId,
+        name,
+        degree,
+        date: dateVal ? new Date(dateVal).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'June 20, 2024',
+        institution: inst,
+        status: 'VALID',
+        hash: Array.from({length: 64}, () => Math.floor(Math.random()*16).toString(16)).join(''),
+        honors: 'Conferred with Distinction'
+      };
+      certDatabase.unshift(newCert);
+      document.getElementById('cert-search-input').value = newId;
+      renderResult(newCert, newId);
+      e.target.reset();
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    }
+
+    window.onload = () => {
+      document.getElementById('reg-date').value = new Date().toISOString().split('T')[0];
+      verifyCertificate();
+    };
+  </script>
+</body></html>
