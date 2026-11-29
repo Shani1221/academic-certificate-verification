@@ -10,4 +10,6 @@ A responsive front-end web application built to verify academic credentials usin
 ## Tech Stack
 - HTML5
 - Tailwind CSS
-- Vanilla 
+- Vanilla
+  ## Project Overview Video
+  Watch the project overview and live demo here: [Project Overview Video](https://drive.google.com/file/d/11TvGtDoaJ9uGfw_bRwbW1Oq47xgJebg2/view?usp=drive_link)
